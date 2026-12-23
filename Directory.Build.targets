@@ -22,7 +22,8 @@
 		the game loads from is then always the latest build. Runs after DalamudPackager has written the
 		plugin manifest. Skipped on a machine without Dalamud.
 
-		Build command, run from the repo root:   dotnet build VIWI.Core/VIWI.csproj
+		Build command, run from the repo root:   dotnet build VIWI.sln
+		(Building VIWI.Core/VIWI.csproj alone gives the same result; the plugin project pulls in ECommons.)
 		That is the Debug configuration, which is the one to use here. The Release configuration also makes
 		a publishing zip under bin\Release\VIWI; this repo sits inside OneDrive, OneDrive marks that folder
 		read-only, and the next Release build then fails when it tries to delete it. The plugin has no
