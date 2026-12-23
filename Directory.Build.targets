@@ -1,0 +1,40 @@
+<Project>
+
+	<!--
+		Personal-build shim for the bundled ECommons library.
+
+		ECommons is pinned by the plugin author at commit 9b70aed (2026-05-08). At that commit one file,
+		ECommons\ExcelServices\Sheets\QuestDialogueText.cs, imports both Lumina.Excel and
+		FFXIVClientStructs.FFXIV.Component.Excel. Current Dalamud ships a FFXIVClientStructs that also has a
+		type named ExcelPage, so the name is ambiguous in that file and the build stops (error CS0104).
+
+		The line below tells the compiler that, inside ECommons, the name ExcelPage means Lumina's type, which
+		is what that file was written for. ECommons fixed the file itself in commit b16d176 (2026-10-14); once
+		the pinned commit is that one or newer, this file can be deleted.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'ECommons'">
+		<Using Include="Lumina.Excel.ExcelPage" Alias="ExcelPage" />
+	</ItemGroup>
+
+	<!--
+		After every build of the plugin, copy the build output into Dalamud's dev-plugin folder
+		(%AppData%\XIVLauncher\devPlugins\VIWI), which the game scans for locally built plugins. The folder
+		the game loads from is then always the latest build. Runs after DalamudPackager has written the
+		plugin manifest. Skipped on a machine without Dalamud.
+
+		Build command, run from the repo root:   dotnet build VIWI.Core/VIWI.csproj
+		That is the Debug configuration, which is the one to use here. The Release configuration also makes
+		a publishing zip under bin\Release\VIWI; this repo sits inside OneDrive, OneDrive marks that folder
+		read-only, and the next Release build then fails when it tries to delete it. The plugin has no
+		Debug-only code, so the two configurations behave the same in game.
+	-->
+	<Target Name="CopyToDalamudDevPlugins"
+			AfterTargets="DefaultDalamudPackager$(Configuration)"
+			Condition="'$(MSBuildProjectName)' == 'VIWI' And Exists('$(AppData)\XIVLauncher\devPlugins')">
+		<ItemGroup>
+			<PersonalBuildFile Include="$(OutDir)*.*" />
+		</ItemGroup>
+		<Copy SourceFiles="@(PersonalBuildFile)" DestinationFolder="$(AppData)\XIVLauncher\devPlugins\VIWI" SkipUnchangedFiles="true" />
+	</Target>
+
+</Project>

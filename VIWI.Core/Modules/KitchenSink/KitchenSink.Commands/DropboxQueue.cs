@@ -72,14 +72,15 @@ internal sealed class DropboxQueue : IDisposable
             [NotNullWhen(true)] out IDalamudPlugin? dropboxPlugin,
             [NotNullWhen(true)] out IDictionary? itemQuantities)
         {
-            if (!DalamudReflector.TryGetDalamudPlugin("Dropbox", out var plugin, suppressErrors: true, ignoreCache: false))
+            // The pinned ECommons hands the plugin back typed as object, so it is checked and narrowed here.
+            if (!DalamudReflector.TryGetDalamudPlugin("Dropbox", out var plugin, suppressErrors: true, ignoreCache: false) || plugin is not IDalamudPlugin loadedPlugin)
             {
                 dropboxPlugin = null;
                 itemQuantities = null;
                 return false;
             }
 
-            dropboxPlugin = plugin;
+            dropboxPlugin = loadedPlugin;
 
             var type = dropboxPlugin.GetType().Assembly.GetType("Dropbox.ItemQueueUI");
             itemQuantities = (IDictionary?)type?
