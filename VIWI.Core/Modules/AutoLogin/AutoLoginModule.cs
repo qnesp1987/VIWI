@@ -50,6 +50,9 @@ namespace VIWI.Modules.AutoLogin
         // Waiting for the title screen gets 5 minutes instead of the task manager's 30 seconds:
         // at game launch the other plugins can still be loading when the 30 seconds run out,
         // and the login is then dropped before the title screen is usable.
+        // Used only when no character is logged in. The plugin also starts a login loop when it is
+        // loaded while a character is logged in (after a plugin update or rebuild); that loop keeps
+        // the 30 seconds, so logging out a few minutes later does not log straight back in.
         private static readonly TaskManagerConfiguration TitleScreenWait = new(timeLimitMS: 5 * 60 * 1000);
         private readonly AutoRetainerIPC _autoRetainerIPC = new();
         private QuickLaunchOverlay? _qlOverlay;
@@ -356,7 +359,7 @@ namespace VIWI.Modules.AutoLogin
 
             PluginLog.Information($"[AutoLogin] Starting AutoLogin Loop ({chara}@{hWorld}, dcId={dc})");
 
-            taskManager.Enqueue(() => SelectDataCenterMenu(), "SelectDataCenterMenu", TitleScreenWait);
+            taskManager.Enqueue(() => SelectDataCenterMenu(), "SelectDataCenterMenu", ClientState.IsLoggedIn ? null : TitleScreenWait);
             taskManager.Enqueue(() => SelectDataCenter(dc, cWorld), "SelectDataCenter");
             taskManager.Enqueue(() => SelectServiceAccountIndex(index), "SelectServiceAccount");
             taskManager.Enqueue(() => SelectCharacter(chara, hWorld, cWorld, dc), "SelectCharacter");
